@@ -1,251 +1,371 @@
-# PRAVAAH
-### Enterprise Autonomous Transformation — Approval Workflow Automation & Compliance Monitoring
+# Sai Nithin Reddy — Engineering Portfolio
 
-PRAVAAH is a prototype platform for organising approval workflows, supporting evidence-based reviews, tracking compliance obligations, and maintaining an operational history of key actions. It is designed to demonstrate how a structured digital workspace can help teams manage application records and compliance activities more consistently.
+**Software Engineering · Applied AI · Full-Stack Development · Systems Engineering**
 
-> **Project status:** Academic / hackathon prototype. PRAVAAH is not an official AICTE service, does not issue official approvals, and must not be treated as a substitute for applicable regulations or authorised human review. Demonstration data should be synthetic.
+A full-stack engineering portfolio showcasing software projects, applied artificial intelligence, technical case studies and practical system development.
 
-## Table of contents
-- [Problem context](#problem-context)
-- [Objectives](#objectives)
-- [Platform capabilities](#platform-capabilities)
-- [Roles and workflow](#roles-and-workflow)
-- [Architecture](#architecture)
-- [Technology stack](#technology-stack)
-- [Run locally](#run-locally)
-- [Configuration](#configuration)
-- [API overview](#api-overview)
-- [Security and data handling](#security-and-data-handling)
-- [Testing and verification](#testing-and-verification)
-- [Repository structure](#repository-structure)
-- [Evaluator and technical documentation](#evaluator-and-technical-documentation)
+Built to combine a professional public-facing portfolio with an authenticated content management system, backend services, persistent storage and external integrations.
 
-## Problem context
-Approval and compliance processes can involve multiple stakeholders, policy requirements, supporting documents, review stages, deadlines, and follow-up actions. When these activities are spread across separate records and communication channels, it becomes harder to understand application status, identify missing evidence, and follow up on obligations.
-
-PRAVAAH demonstrates a centralised workflow where application information, evidence review, policy metadata, obligations, readiness information, notifications, and audit events can be managed from one workspace.
-
-## Objectives
-- Centralise application and review information in a consistent workflow.
-- Make evidence requirements and review outcomes easier to track.
-- Organise compliance obligations and follow-up actions.
-- Present role-oriented views for operational work.
-- Provide a traceable record of relevant application and compliance events.
-- Demonstrate a modular frontend and backend architecture that can be extended and tested.
-
-## Platform capabilities
-
-PRAVAAH brings application workflow, evidence review, policy version metadata, compliance obligations, undertakings, readiness assessment, operational metrics, and audit integrity checks into a unified role-oriented workspace. The capabilities below describe the current implementation and its demonstrated behaviour.
-
-| Capability | Implementation | Current behaviour |
-|---|---|---|
-| Application workflow | **Implemented** | Authenticated application creation, listing, detail views, and supported workflow transitions. |
-| Authentication and role-based access | **Implemented** | Login, authenticated profile lookup, and role/region-scoped authorisation. |
-| Policy register and version metadata | **Implemented** | Policy metadata listing and administrator-managed policy versions for workflow reference. |
-| Evidence management | **Implemented** | PDF/JPEG/PNG upload paths, evidence metadata, digest storage, and review actions. Storage configuration and operational safeguards depend on deployment settings. |
-| Compliance obligations | **Implemented** | Obligation creation, filtering, status updates, audit events, and API-triggered overdue escalation. |
-| In-app notifications | **Implemented** | Escalation can queue in-app notifications, and users can retrieve their notification inbox. Delivery is through the application inbox; external email/SMS delivery is not represented as enabled. |
-| Undertakings | **Implemented** | Application-linked undertaking drafting, submission, and review workflows. |
-| EVC readiness assessment | **Implemented** | Point-in-time snapshots summarise evidence, open obligations, and unaccepted undertakings to support human review. |
-| Rule-based recommendations | **Implemented** | Transparent workflow rules identify defined evidence gaps, review states, overdue obligations, and unaccepted undertakings, with factors and suggested actions. |
-| Operational metrics | **Implemented** | Role/region-scoped workflow counts and overdue-obligation summaries. |
-| Audit event history | **Implemented** | Operational audit events can be queried to support traceability and review. |
-| Audit-chain integrity verification | **Implemented and live-demo verified** | Administrator verification checks event hashes and links, then compares the calculated chain head with the stored chain head. The live demonstration on 31 October 2026 reported **5 events checked, chain head Matches, first invalid event None**. |
-| Demonstration dataset | **Available for evaluation** | Five clearly identified synthetic audit records support repeatable demonstration of the verification workflow. |
-
-### Verification evidence
-
-The `nithin-pravaah` branch has successful GitHub Actions runs recorded for commit `e99463b1` on 31 October 2026:
-
-- [Frontend CI — passed](https://github.com/sainithinreddy06/PRAVAAH/actions/runs/41222661389): dependency installation, TypeScript typecheck, lint, and production build.
-- [Backend CI — passed](https://github.com/sainithinreddy06/PRAVAAH/actions/runs/41222661453): PostgreSQL migrations, `pytest`, and Ruff lint.
-- [Earlier backend CI run — passed](https://github.com/sainithinreddy06/PRAVAAH/actions/runs/41221432068).
-
-The live audit-chain result is a separate deployed-workspace demonstration. CI success verifies the checks run by those workflows; it is not a claim that every feature has undergone a separate end-to-end production test.
-
-## Roles and workflow
-The current build provides role-oriented access for users involved in submitting, reviewing, administering, or monitoring workflow records. API authorisation applies role and, where relevant, regional scope.
-
-A typical workflow is:
-
-1. Create an application record and move it through supported state transitions.
-2. Associate evidence and policy metadata.
-3. Review evidence and record findings.
-4. Track obligations and undertakings; trigger overdue-obligation escalation when required.
-5. Generate an EVC readiness snapshot or request rule-based recommendations for human review.
-6. Consult operational metrics and audit history; administrators can run the audit-chain integrity check.
-
-The platform combines these capabilities in a role-oriented workflow; the verification links above provide automated build/test evidence, while the audit-chain result reflects the live demonstration.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    U[User / Reviewer] --> FE[React + TypeScript Frontend]
-    FE -->|HTTP API| API[FastAPI Backend]
-    API --> DB[(PostgreSQL Database)]
-    API --> EV[Evidence / File Storage]
-    API --> AUD[Operational Audit Events]
-    API --> WF[Workflow Services]
-```
-
-The frontend provides the user interface, while the FastAPI backend exposes application functionality and coordinates workflow operations. SQLAlchemy and Alembic support database access and schema migrations. The deployed configuration may differ from a local development setup.
-
-## Technology stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Backend | Python, FastAPI |
-| Data access | SQLAlchemy |
-| Database migrations | Alembic |
-| Database | PostgreSQL for the intended deployment configuration; SQLite may be used in selected tests |
-| API format | HTTP endpoints with JSON where applicable |
-| Deployment | Render services; Docker for the backend deployment |
-
-Check the repository's dependency and configuration files for the exact versions used by the current branch.
-
-## Run locally
-
-### Prerequisites
-- Git
-- Node.js and npm compatible with the frontend lockfile
-- Python version supported by the backend dependency configuration
-- PostgreSQL, or the database configured for your local/test environment
-- Docker and Docker Compose if using the container workflow
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/sainithinreddy06/PRAVAAH.git
-cd PRAVAAH
-git switch nithin-pravaah
-```
-
-### 2. Configure the backend
-Open a terminal in the repository root, then:
-```bash
-cd backend
-python -m venv .venv
-```
-
-Activate the virtual environment:
-
-**Windows PowerShell**
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux**
-```bash
-source .venv/bin/activate
-```
-
-Install the backend requirements using the dependency file present in `backend/`. For example, if the repository provides `requirements.txt`:
-```bash
-python -m pip install -r requirements.txt
-```
-
-Set the environment variables required by the backend, configure a local database, and run migrations using the repository's Alembic configuration. Then start the API using the entry point documented in the backend configuration. A common FastAPI development command, when the module is named `main.py`, is:
-```bash
-uvicorn main:app --reload
-```
-
-Do not assume this example module name applies if the current backend entry point differs.
-
-### 3. Start the frontend
-Open a second terminal at the repository root (the directory containing `package.json`):
-```bash
-npm ci
-npm run dev
-```
-
-Use the local URL printed by Vite. Configure the frontend API base URL to point to the local backend before testing API-backed screens.
-
-### 4. Docker workflow
-If a Docker Compose file is present in the checked-out branch, review its services and required environment variables, then start the configured stack:
-```bash
-docker compose up --build
-```
-
-Use the Compose file as the source of truth for service names, ports, database initialization, and migrations. Do not run both Docker and manual services on the same ports at the same time.
-
-## Configuration
-Use the repository's example environment file, if provided, as the starting point. Typical settings in a project of this architecture may include:
-
-- Database connection string
-- Application environment and logging level
-- API host and port
-- Frontend API base URL
-- CORS allowed origins
-- Evidence/file storage location
-- Authentication or session configuration, if enabled
-
-Names and required values vary by branch; verify them against the actual settings code and deployment configuration. Never commit real credentials, private keys, production database passwords, or personal data. Use environment variables or the hosting provider's secret settings.
-
-## API overview
-The backend exposes HTTP endpoints for the workflow areas enabled in the current build. Depending on the implementation, these may include:
-
-- Health or service status
-- Applications and review workflow
-- Policy metadata
-- Evidence and review records
-- Obligations and undertakings
-- Readiness snapshots and recommendations
-- Notifications
-- Audit-event queries
-- Operational metrics
-
-For exact routes, request schemas, response formats, and authentication requirements, inspect the backend route definitions and the API documentation served by the running FastAPI instance (commonly `/docs` when enabled). This README intentionally does not promise endpoint paths that have not been verified against the active branch.
-
-## Security and data handling
-- Use synthetic data for demos and evaluation unless appropriate authorisation and safeguards are in place.
-- Keep secrets in environment variables or deployment secret stores; never put them in source control.
-- Restrict CORS to the frontend origins required by the environment.
-- Apply authentication and role-based authorisation appropriate to the deployment before exposing sensitive workflows.
-- Validate uploads and inputs, enforce file size/type limits, and control access to stored evidence.
-- Avoid logging passwords, tokens, confidential documents, or unnecessary personal information.
-- Back up the database and define retention and access policies before any real operational use.
-- Treat audit events as application-level records unless independent tamper-resistance has been implemented and verified.
-
-## Testing and verification
-Run the tests and checks defined by the current branch and its configuration. Common examples, when corresponding scripts or configuration are present, include:
-
-```bash
-# Frontend
-npm ci
-npm run typecheck
-npm run build
-
-# Backend
-python -m pytest
-```
-
-Use the actual script names in `package.json` and the backend test configuration; commands above are examples and may need adjustment. A successful unit-test run does not by itself verify every end-to-end workflow, a production database, deployment configuration, or external integrations. Record fresh test results before presenting them as verified.
-
-## Repository structure
-
-- `src/`, `public/`, `index.html` — React/TypeScript frontend source and static assets.
-- `backend/` — FastAPI application, workflow logic, database access, migrations, and tests.
-- `docs/` — focused architecture, evaluator walkthrough, security, verification, and feature-specific references.
-- `.env.example`, `docker-compose.yml`, and root configuration files — local configuration and deployment setup.
-
-
-## Evaluator and technical documentation
-
-- [Evaluator demo guide](docs/EVALUATOR_DEMO_GUIDE.md) — a concise walkthrough and demo integrity checklist.
-- [Architecture overview](docs/ARCHITECTURE_OVERVIEW.md) — components, data flow, and design boundaries.
-- [Security and audit boundaries](docs/SECURITY_AND_AUDIT.md) — evidence integrity, hash-chain limitations, and production considerations.
-- [Testing and verification evidence](docs/TESTING_AND_VERIFICATION.md) — recorded CI links and responsible reporting guidance.
-- [Audit hash chain](docs/AUDIT_HASH_CHAIN.md) — audit-chain design and verification.
-- [Evidence integrity](docs/EVIDENCE_INTEGRITY.md) — digest verification on download.
-- [EVC visit workflow](docs/EVC_VISIT_WORKFLOW.md) — visit lifecycle and report revisions.
-- [Obligation deadline provenance](docs/OBLIGATION_DEADLINE_PROVENANCE.md) — configured deadline rules and provenance.
-- [Notification worker](docs/NOTIFICATION_WORKER.md) — supported in-app notification worker behavior.
-
-## Project links
-- **Repository:** https://github.com/sainithinreddy06/PRAVAAH
-- **Target development branch:** `nithin-pravaah`
+[Live Portfolio](https://sai-nithin-portfolio.onrender.com/) · [GitHub](https://github.com/sainithinreddy06)
 
 ---
 
-**PRAVAAH — structured workflows, evidence visibility, and compliance operations.**
+## Overview
+
+I am a Computer Science and Engineering student at Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad, with interests in software engineering, applied artificial intelligence, automation and system architecture.
+
+This portfolio presents my engineering projects, technical capabilities, academic experiences and professional development.
+
+Unlike a conventional static portfolio, the application provides a full-stack architecture that supports dynamic content management, project synchronization, media management and backend-controlled publication.
+
+## Selected Work
+
+| Project | Domain | Description |
+|---|---|---|
+| [PRAVAAH](https://github.com/sainithinreddy06/PRAVAAH) | Enterprise Automation | Approval workflow automation, evidence management and compliance monitoring. |
+| [TAPAS](https://github.com/sainithinreddy06/TAPAS) | Geospatial Intelligence | Heat exposure analytics and public-health advisory systems. |
+| [SureStep](https://github.com/sainithinreddy06/SureStep) | Applied AI and Computer Vision | Outdoor navigation assistance and terrain-risk information. |
+| TRAFFIQ | Predictive Analytics | Traffic congestion and accident-risk modelling. |
+| VidyaVistaar | Educational Technology | AI-assisted educational content and learning activities. |
+
+Project case studies, implementation details and demonstration videos are available through the live portfolio where published.
+
+## Core Features
+
+### Public Portfolio
+
+- Responsive desktop and mobile interface.
+- Professional profile and technical skills.
+- Engineering project showcases.
+- Dedicated project case studies.
+- Integrated project demonstration videos.
+- Résumé viewing and downloading.
+- Interactive navigation and motion effects.
+- Academic and professional experience.
+- Legal and privacy information.
+
+### Content Management
+
+- Authenticated administration interface.
+- Project creation, editing and publication.
+- Draft and published content separation.
+- Profile and résumé management.
+- Project video and poster management.
+- Managed media storage.
+- GitHub repository synchronization.
+- Optional AI-assisted résumé parsing.
+
+### Backend Services
+
+- Express-based HTTP APIs.
+- Supabase PostgreSQL persistence.
+- Private media storage.
+- Publication-aware asset authorization.
+- Temporary signed media URLs.
+- GitHub webhook integration.
+- Local development storage fallback.
+- Centralized validation and error handling.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, React Router |
+| Styling | Tailwind CSS |
+| Animations | Motion |
+| Icons | Lucide React |
+| Backend | Node.js, Express |
+| Database | Supabase PostgreSQL |
+| Object Storage | Supabase Storage |
+| Build Tools | Vite, esbuild, tsx |
+| AI Integration | Google Gemini |
+| External Integration | GitHub API, GitHub Webhooks |
+| Testing | Node.js Test Runner |
+| Code Quality | TypeScript, ESLint |
+| CI/CD | GitHub Actions |
+| Security Analysis | CodeQL, Gitleaks, npm audit |
+| Hosting | Render |
+
+## System Architecture
+
+The application follows a unified full-stack architecture in which Express serves the compiled React application alongside backend APIs.
+
+```mermaid
+flowchart TD
+    U[Public Visitor] --> FE[React Frontend]
+    A[Portfolio Administrator] --> FE
+
+    FE --> API[Express Backend]
+
+    API --> AUTH[Authentication and Authorization]
+    API --> CONTENT[Content Management]
+    API --> MEDIA[Media Management]
+    API --> INTEGRATION[External Integrations]
+
+    AUTH --> DB[(Supabase PostgreSQL)]
+    CONTENT --> DB
+    MEDIA --> STORAGE[Supabase Storage]
+
+    INTEGRATION --> GH[GitHub API]
+    INTEGRATION --> AI[Google Gemini]
+
+    CONTENT --> LOCAL[Local Development Fallback]
+```
+
+The frontend handles presentation and user interactions, while the backend manages authentication, validation, content publication, storage access and external integrations.
+
+## Repository Structure
+
+```text
+Portfolio/
+│
+├── .agents/
+│   └── skills/
+│       └── ponytail/              # Development skill instructions
+│
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml                # Continuous integration
+│   │   ├── codeql-analysis.yml   # Static security analysis
+│   │   └── deployed-security.yml # Deployment security checks
+│   └── dependabot.yml            # Dependency update automation
+│
+├── src/                          # Frontend application
+│   │
+│   ├── components/
+│   │   ├── admin/
+│   │   │   ├── ProjectConfirmation.tsx
+│   │   │   ├── ProjectForm.tsx
+│   │   │   ├── ProjectPreview.tsx
+│   │   │   └── ProjectVideoUpload.tsx
+│   │   │
+│   │   ├── common/
+│   │   │   ├── CommandPalette.tsx
+│   │   │   ├── EngineeringModeBadge.tsx
+│   │   │   ├── ErrorBoundary.tsx
+│   │   │   ├── PhotoFrame.tsx
+│   │   │   ├── ResumeModal.tsx
+│   │   │   ├── SocialIcons.ts
+│   │   │   └── WarpedMeshBackground.tsx
+│   │   │
+│   │   ├── layout/
+│   │   │   ├── Navbar.tsx
+│   │   │   └── Footer.tsx
+│   │   │
+│   │   └── sections/
+│   │       ├── Hero.tsx
+│   │       ├── About.tsx
+│   │       ├── Architecture.tsx
+│   │       ├── Engineering.tsx
+│   │       ├── ExperienceEducation.tsx
+│   │       ├── SelectedWork.tsx
+│   │       ├── ProjectShowcase.tsx
+│   │       ├── ProjectVideoPlayer.tsx
+│   │       ├── ResumeSection.tsx
+│   │       └── ContactSection.tsx
+│   │
+│   ├── pages/
+│   │   ├── HomePage.tsx
+│   │   ├── AdminPage.tsx
+│   │   ├── CaseStudyPage.tsx
+│   │   ├── LegalPage.tsx
+│   │   └── NotFoundPage.tsx
+│   │
+│   ├── content/
+│   │   ├── index.tsx
+│   │   ├── portfolioData.ts
+│   │   ├── legalRoutes.ts
+│   │   ├── projectVideo.ts
+│   │   ├── posterUpload.ts
+│   │   ├── videoUpload.ts
+│   │   └── types.ts
+│   │
+│   ├── services/
+│   │   └── apiResponse.ts
+│   │
+│   ├── utils/
+│   │   └── resumeManager.ts
+│   │
+│   ├── App.tsx                   # Application composition
+│   ├── main.tsx                  # React entry point
+│   └── index.css                 # Global styling
+│
+├── server/                       # Backend services
+│   ├── authService.ts            # Authentication and sessions
+│   ├── assetManager.ts           # Managed media operations
+│   ├── cloudStorage.ts           # Cloud storage integration
+│   ├── discovery.ts              # Search discovery functionality
+│   ├── githubPublication.ts      # GitHub publication rules
+│   ├── githubService.ts          # GitHub API integration
+│   ├── portfolioStore.ts         # Content persistence
+│   ├── portfolioValidation.ts    # Content validation
+│   ├── projectVideoStorage.ts    # Video storage management
+│   ├── resumeService.ts          # Resume processing
+│   └── types.ts                  # Backend type definitions
+│
+├── server.ts                     # Express server entry point
+│
+├── supabase/
+│   └── migrations/               # Database schema and permissions
+│
+├── public/
+│   ├── images/                   # Profile and optimized images
+│   ├── resume.pdf                # Public resume
+│   ├── favicon.svg               # Website identity
+│   ├── og-preview.png            # Social sharing preview
+│   ├── site.webmanifest          # Website manifest
+│   ├── robots.txt                # Crawler directives
+│   ├── sitemap.xml               # Search indexing
+│   ├── theme-init.js             # Theme initialization
+│   └── ...                       # Icons and verification assets
+│
+├── data/                         # Local content and assets
+│   ├── syncedPortfolio.json
+│   ├── profile-photo.png
+│   └── uploaded-resume.pdf
+│
+├── tests/
+│   ├── fixtures/
+│   ├── discovery.test.ts
+│   ├── github-publication.test.ts
+│   ├── legal-routes.test.ts
+│   ├── local-storage.test.ts
+│   ├── portfolio-core.test.ts
+│   ├── portfolio-privileges.sql
+│   ├── project-video-api.test.ts
+│   ├── project-video-poster.test.ts
+│   ├── project-video-upload.test.ts
+│   ├── project-video.test.ts
+│   ├── session.test.ts
+│   └── storage-recovery.test.ts
+│
+├── scripts/
+│   ├── check-browser.mjs
+│   ├── check-built-client.mjs
+│   ├── check-deployed-security.mjs
+│   └── check-media-browser.mjs
+│
+├── docs/                         # Technical documentation
+├── AGENTS.md                     # Development guidelines
+├── SECURITY.md                   # Security documentation
+├── .env.example                  # Local configuration template
+├── .gitignore                    # Version control exclusions
+├── index.html                    # HTML entry point
+├── metadata.json                 # Project metadata
+├── package.json                  # Dependencies and scripts
+├── package-lock.json             # Dependency lockfile
+├── eslint.config.js              # Linting configuration
+├── tsconfig.json                 # TypeScript configuration
+├── vite.config.ts                # Build configuration
+└── README.md                     # Project documentation
+```
+
+## Engineering Quality
+
+### Security and Privacy
+
+The application incorporates server-side authentication, route protection, request validation, rate limiting, publication-aware media access and automated security checks.
+
+Sensitive credentials are managed through server-side configuration. Managed uploads use private storage and temporary authorized access.
+
+Additional information is available in [SECURITY.md](SECURITY.md).
+
+### Performance and Accessibility
+
+The project prioritizes responsive layouts, efficient asset delivery, accessible interface components, cross-device compatibility and reliable media playback.
+
+Browser-based verification and Lighthouse audits support continuous performance and accessibility improvements.
+
+### Search Discoverability
+
+The application includes sitemap and robots files, social sharing metadata and search-engine verification assets.
+
+SEO, Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) remain ongoing discoverability objectives.
+
+## Getting Started
+
+### Prerequisites
+
+- Git
+- npm
+- Node.js 22.18+ on the 22.x release line, or Node.js 24.11+
+
+### Installation
+
+```powershell
+git clone https://github.com/sainithinreddy06/Portfolio.git
+cd Portfolio
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+Open `http://localhost:3000`, or the address displayed by the development server.
+
+The public portfolio supports local development content. External integrations can be configured using the supplied configuration template when required.
+
+## Development and Testing
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Generate production builds |
+| `npm start` | Start production application |
+| `npm run typecheck` | Validate TypeScript |
+| `npm run lint` | Run static code checks |
+| `npm test` | Execute regression tests |
+| `npm run lighthouse` | Generate Lighthouse audit report |
+
+The regression suite covers authentication, content publication, storage operations, search discovery, legal routes and project media functionality.
+
+Before releasing changes, run:
+
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+GitHub Actions supports automated integration and security verification.
+
+## Deployment
+
+The application is deployed on Render using a unified Node.js service, with Supabase supporting persistent content and managed media storage.
+
+Production configuration, service availability and external integration settings determine deployment behaviour.
+
+[View Live Deployment](https://sai-nithin-portfolio.onrender.com/)
+
+## Limitations
+
+- Hosting performance depends on the configured Render service.
+- External integrations depend on their respective providers.
+- Durable content management requires persistent storage.
+- Externally hosted media remains subject to provider restrictions.
+
+## Technical Documentation
+
+| Document | Description |
+|---|---|
+| [SECURITY.md](SECURITY.md) | Security and deployment guidance |
+| [AGENTS.md](AGENTS.md) | Development and engineering guidelines |
+| [Deployment Readiness](docs/READINESS.md) | Production readiness and verification |
+| [Privacy and Accessibility](docs/PRIVACY-ACCESSIBILITY.md) | Privacy and accessibility considerations |
+| [Search Discovery](docs/SEARCH-DISCOVERY.md) | Search visibility and discovery |
+| [GitHub Workflows](.github/workflows/) | Automated integration and security checks |
+
+## Author
+
+**Sai Nithin Reddy**
+
+Computer Science and Engineering  
+Chaitanya Bharathi Institute of Technology, Hyderabad
+
+Software Engineering · Applied AI · Full-Stack Development · System Architecture
+
+[Portfolio](https://sai-nithin-portfolio.onrender.com/) · [GitHub](https://github.com/sainithinreddy06)
+
+---
+
+A portfolio focused on presenting software projects alongside the engineering decisions, architecture and implementation behind them.
